@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack AI | Ultra Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+        .page { display: none; }
+        .page.active { display: block; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; } }
+        .ai-chat-window { transform: translateY(120%); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; }
+        .ai-chat-window.open { transform: translateY(0); }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.5); }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen" class="fixed inset-0 bg-slate-900 z-[2000] flex items-center justify-center p-4">
+        <div class="bg-white p-10 rounded-[3rem] max-w-md w-full shadow-2xl">
+            <h2 class="text-3xl font-black text-center mb-6 italic text-indigo-600">FITTRACK AI</h2>
+            <div class="space-y-4">
+                <input id="reg-name" type="text" placeholder="Имя" class="w-full p-4 bg-slate-50 rounded-2xl border outline-none">
+                <div class="grid grid-cols-2 gap-4">
+                    <input id="reg-weight" type="number" placeholder="Вес (кг)" class="w-full p-4 bg-slate-50 rounded-2xl border outline-none">
+                    <input id="reg-height" type="number" placeholder="Рост (см)" class="w-full p-4 bg-slate-50 rounded-2xl border outline-none">
+                </div>
+                <input id="reg-age" type="number" placeholder="Возраст" class="w-full p-4 bg-slate-50 rounded-2xl border outline-none">
+                <button onclick="finishAuth()" class="w-full p-5 bg-indigo-600 text-white rounded-2xl font-black shadow-lg uppercase tracking-widest">Создать профиль</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden min-h-screen">
+        <aside class="hidden lg:flex fixed left-0 top-0 h-full w-72 bg-white border-r flex-col p-8 z-50">
+            <div class="text-2xl font-black mb-12 italic text-indigo-600">FITTRACK</div>
+            <nav class="space-y-4 flex-1">
+                <button onclick="nav('home')" class="w-full flex items-center gap-4 px-6 py-4 rounded-2xl bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-100"><i class="fas fa-home"></i> Дашборд</button>
+                <button onclick="nav('food')" class="w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-slate-400 hover:bg-slate-50 font-bold transition-all"><i class="fas fa-utensils"></i> Питание</button>
+                <button onclick="nav('profile')" class="w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-slate-400 hover:bg-slate-50 font-bold transition-all"><i class="fas fa-user"></i> Профиль</button>
+            </nav>
+        </aside>
+
+        <main class="lg:ml-72 p-4 lg:p-10">
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h1 class="text-2xl font-black text-slate-800">Обзор активности</h1>
+                    <p class="text-slate-400 text-sm font-medium">Ваши показатели за 24 февраля</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right"><p id="top-name" class="font-black text-sm">Атлет</p><p class="text-[10px] text-indigo-500 font-bold">PREMIUM</p></div>
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-12 h-12 rounded-2xl bg-indigo-50 border-2 border-indigo-100">
+                </div>
+            </header>
+
+            <div id="home" class="page active space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 bg-indigo-600 rounded-[3rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-indigo-200">
+                        <div class="relative z-10">
+                            <h3 class="text-3xl font-black mb-4 italic">72% Цели выполнено!</h3>
+                            <p class="opacity-80 text-sm max-w-xs mb-6">Сегодня вы сожгли больше калорий, чем вчера. Продолжайте в том же духе!</p>
+                            <div class="flex gap-4">
+                                <div class="bg-white/20 p-4 rounded-3xl backdrop-blur-md">
+                                    <p class="text-[10px] font-bold uppercase opacity-60">Тренировка</p>
+                                    <p class="text-xl font-black">45 мин</p>
+                                </div>
+                                <div class="bg-white/20 p-4 rounded-3xl backdrop-blur-md">
+                                    <p class="text-[10px] font-bold uppercase opacity-60">Интенсивность</p>
+                                    <p class="text-xl font-black">Высокая</p>
+                                </div>
+                            </div>
+                        </div>
+                        <i class="fas fa-bolt absolute -right-4 -bottom-4 text-[12rem] opacity-10"></i>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-[3rem] shadow-sm border border-slate-100 space-y-6">
+                        <h4 class="font-black text-slate-800 uppercase text-xs tracking-widest">Здоровье (Live)</h4>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center"><i class="fas fa-heart"></i></div>
+                                <div><p class="text-sm font-black">Пульс</p><p class="text-[10px] text-slate-400 font-bold">68 уд/мин</p></div>
+                            </div>
+                            <span class="text-xs font-black text-green-500 italic">Норма</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center"><i class="fas fa-lungs"></i></div>
+                                <div><p class="text-sm font-black">Кислород</p><p class="text-[10px] text-slate-400 font-bold">98% SpO2</p></div>
+                            </div>
+                            <span class="text-xs font-black text-green-500 italic">Оптимально</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-orange-50 text-orange-500 rounded-2xl flex items-center justify-center text-xl"><i class="fas fa-shoe-prints"></i></div>
+                        <div><p class="text-[10px] font-bold text-slate-400 uppercase">Шаги</p><p class="text-xl font-black">8,241</p></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center text-xl"><i class="fas fa-fire"></i></div>
+                        <div><p class="text-[10px] font-bold text-slate-400 uppercase">Ккал</p><p class="text-xl font-black">1,420</p></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm col-span-2 flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center text-xl"><i class="fas fa-droplet"></i></div>
+                            <div><p class="text-[10px] font-bold text-slate-400 uppercase italic">Водный баланс</p><p id="water-count" class="text-xl font-black text-blue-600">1.2 л</p></div>
+                        </div>
+                        <button onclick="addWater()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black text-xs hover:bg-blue-700 transition-all">+ ПИТЬ</button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[3rem] border border-slate-100 shadow-sm">
+                    <h3 class="text-xl font-black mb-6">Динамика веса</h3>
+                    <div class="flex items-end justify-between h-40 gap-3 px-4">
+                        <div class="flex-1 flex flex-col items-center gap-2"><div class="bg-slate-100 w-full rounded-t-2xl h-[80%]"></div><span class="text-[10px] font-bold text-slate-400">ПН</span></div>
+                        <div class="flex-1 flex flex-col items-center gap-2"><div class="bg-slate-100 w-full rounded-t-2xl h-[75%]"></div><span class="text-[10px] font-bold text-slate-400">ВТ</span></div>
+                        <div class="flex-1 flex flex-col items-center gap-2"><div class="bg-slate-100 w-full rounded-t-2xl h-[78%]"></div><span class="text-[10px] font-bold text-slate-400">СР</span></div>
+                        <div class="flex-1 flex flex-col items-center gap-2"><div class="bg-indigo-500 w-full rounded-t-2xl h-[70%] shadow-lg shadow-indigo-100"></div><span class="text-[10px] font-black text-indigo-600 uppercase">Сегодня</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile" class="page space-y-8">
+                <div class="bg-white p-12 rounded-[4rem] border border-slate-100 text-center shadow-sm">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-32 h-32 rounded-full mx-auto mb-6 bg-indigo-50 border-4 border-white shadow-xl">
+                    <h2 id="prof-name" class="text-3xl font-black italic">Александр</h2>
+                    <p id="prof-goal" class="text-indigo-500 font-bold uppercase text-[10px] tracking-widest mt-2">Набор массы</p>
+                    <div class="grid grid-cols-3 gap-8 mt-12 pt-8 border-t">
+                        <div><p id="prof-weight" class="text-2xl font-black italic">--</p><p class="text-[10px] text-slate-400 font-bold uppercase">Вес (кг)</p></div>
+                        <div><p id="prof-height" class="text-2xl font-black italic">--</p><p class="text-[10px] text-slate-400 font-bold uppercase">Рост (см)</p></div>
+                        <div><p id="prof-age" class="text-2xl font-black italic">--</p><p class="text-[10px] text-slate-400 font-bold uppercase">Возраст</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="food" class="page space-y-6">
+                <div class="bg-white p-8 rounded-[3rem] border border-slate-100 shadow-sm">
+                    <h2 class="text-2xl font-black mb-8">Дневник питания</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-6 bg-slate-50 rounded-[2rem] border border-transparent hover:border-indigo-100 transition-all">
+                            <div class="flex items-center gap-4"><span class="text-3xl">🥞</span><div><p class="font-bold">Завтрак: Панкейки</p><p class="text-[10px] text-slate-400 font-bold uppercase">Б: 18г | Ж: 10г | У: 45г</p></div></div>
+                            <p class="font-black text-indigo-600">380 ккал</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <button onclick="toggleAI()" class="fixed bottom-6 right-6 lg:bottom-10 lg:right-10 w-16 h-16 bg-indigo-600 text-white rounded-3xl shadow-2xl shadow-indigo-300 z-[1100] flex items-center justify-center text-2xl animate-pulse">
+            <i class="fas fa-brain"></i>
+        </button>
+
+        <div id="ai-chat" class="ai-chat-window fixed bottom-0 right-0 lg:right-10 w-full lg:w-96 h-[550px] bg-white shadow-2xl rounded-t-[3rem] flex flex-col border border-slate-100">
+            <div class="p-8 bg-indigo-600 text-white flex justify-between items-center rounded-t-[3rem]">
+                <div class="flex items-center gap-3"><i class="fas fa-robot text-xl"></i><div><h4 class="font-black text-sm uppercase italic">FitTrack AI</h4><p class="text-[10px] opacity-70">Ваш тренер онлайн</p></div></div>
+                <button onclick="toggleAI()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chat-box" class="flex-1 p-6 overflow-y-auto space-y-4 text-xs font-semibold leading-relaxed">
+                <div class="bg-slate-100 p-4 rounded-3xl rounded-tl-none mr-10 shadow-sm">Привет! Я проанализировал твои показатели. Ты сегодня отлично поработал! Есть вопросы по питанию или тренировкам?</div>
+            </div>
+            <div class="p-6 border-t flex gap-2">
+                <input id="chat-in" type="text" placeholder="Спроси совета..." class="flex-1 bg-slate-50 p-4 rounded-2xl outline-none text-xs border focus:border-indigo-200">
+                <button onclick="sendMsg()" class="w-14 h-14 bg-indigo-600 text-white rounded-2xl shadow-lg shadow-indigo-100 flex items-center justify-center"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t px-8 py-5 flex justify-between items-center z-[1000]">
+            <button onclick="nav('home')" class="text-indigo-600"><i class="fas fa-th-large text-xl"></i></button>
+            <button onclick="nav('food')" class="text-slate-300"><i class="fas fa-utensils text-xl"></i></button>
+            <button onclick="nav('profile')" class="text-slate-300"><i class="fas fa-user text-xl"></i></button>
+        </nav>
+    </div>
+
+    <script>
+        // АВТОРИЗАЦИЯ
+        function finishAuth() {
+            const name = document.getElementById('reg-name').value;
+            const weight = document.getElementById('reg-weight').value;
+            const height = document.getElementById('reg-height').value;
+            const age = document.getElementById('reg-age').value;
+
+            if(!name || !weight) return alert("Заполни хотя бы имя и вес!");
+
+            document.getElementById('top-name').innerText = name;
+            document.getElementById('prof-name').innerText = name;
+            document.getElementById('prof-weight').innerText = weight;
+            document.getElementById('prof-height').innerText = height;
+            document.getElementById('prof-age').innerText = age;
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+        }
+
+        // НАВИГАЦИЯ
+        function nav(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // ВОДА
+        let water = 1.2;
+        function addWater() {
+            water += 0.25;
+            document.getElementById('water-count').innerText = water.toFixed(2) + " л";
+            document.getElementById('water-count').classList.add('animate-bounce');
+            setTimeout(() => document.getElementById('water-count').classList.remove('animate-bounce'), 500);
+        }
+
+        // ЧАТ С ИИ
+        function toggleAI() { document.getElementById('ai-chat').classList.toggle('open'); }
+
+        function sendMsg() {
+            const input = document.getElementById('chat-in');
+            const box = document.getElementById('chat-box');
+            if(!input.value) return;
+
+            box.innerHTML += `<div class="bg-indigo-600 text-white p-4 rounded-3xl rounded-tr-none ml-10 shadow-sm text-right">${input.value}</div>`;
+            const val = input.value.toLowerCase();
+            input.value = "";
+
+            setTimeout(() => {
+                let ans = "Хороший вопрос! Чтобы ответить точнее, мне нужно знать твой уровень усталости сегодня.";
+                if(val.includes("совет")) ans = "Сегодня твой пульс в покое был 68 уд/мин. Это отличный показатель. Можешь повысить интенсивность кардио на 5%.";
+                if(val.includes("вода")) ans = "Ты выпил уже достаточно много воды, но не забывай пить по 200мл сразу после тренировки.";
+                
+                box.innerHTML += `<div class="bg-white p-4 rounded-3xl rounded-tl-none mr-10 shadow-md border border-slate-50 italic">🤖 ${ans}</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 800);
+        }
+    </script>
+</body>
+</html>
